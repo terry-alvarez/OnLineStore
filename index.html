@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alvarez-Store | Tienda Online</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <nav>
+            <a href="#" class="logo" onclick="app.goHome()">
+                <i class="fas fa-shopping-bag"></i>
+                Alvarez-Store
+            </a>
+            <ul class="nav-links">
+                <li><a href="#" class="active" onclick="app.goHome()">Inicio</a></li>
+                <li><a href="#productos" onclick="app.scrollToProducts()">Productos</a></li>
+                <li><a href="#ofertas" onclick="app.filterByTag('oferta')">Ofertas</a></li>
+                <li>
+                    <div class="cart-icon" onclick="app.toggleCart()">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span class="cart-count" id="cartCount">0</span>
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>Bienvenido a Alvarez-Store</h1>
+        <p>Descubre los mejores productos con envío gratis y garantía de satisfacción. ¡Compra seguro, compra inteligente!</p>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container" id="productos">
+        <!-- Sidebar Filters -->
+        <aside class="filters">
+            <h3><i class="fas fa-filter"></i> Filtros</h3>
+            
+            <div class="filter-group">
+                <label>Categorías</label>
+                <ul class="category-list" id="categoryList">
+                    <li class="active" data-category="all" onclick="app.filterByCategory('all')">
+                        <i class="fas fa-th-large"></i> Todas las categorías
+                    </li>
+                    <li data-category="electronica" onclick="app.filterByCategory('electronica')">
+                        <i class="fas fa-laptop"></i> Electrónica
+                    </li>
+                    <li data-category="ropa" onclick="app.filterByCategory('ropa')">
+                        <i class="fas fa-tshirt"></i> Ropa y Moda
+                    </li>
+                    <li data-category="hogar" onclick="app.filterByCategory('hogar')">
+                        <i class="fas fa-home"></i> Hogar
+                    </li>
+                    <li data-category="deportes" onclick="app.filterByCategory('deportes')">
+                        <i class="fas fa-futbol"></i> Deportes
+                    </li>
+                    <li data-category="belleza" onclick="app.filterByCategory('belleza')">
+                        <i class="fas fa-spa"></i> Belleza
+                    </li>
+                </ul>
+            </div>
+
+            <div class="filter-group">
+                <label>Rango de Precio</label>
+                <input type="range" id="priceRange" min="0" max="2000" value="2000" oninput="app.filterByPrice(this.value)">
+                <div class="price-display">
+                    <span>$0</span>
+                    <span id="priceValue">$2000</span>
+                </div>
+            </div>
+
+            <button class="clear-filters" onclick="app.clearFilters()">
+                <i class="fas fa-trash"></i> Limpiar Filtros
+            </button>
+        </aside>
+
+        <!-- Products Section -->
+        <section class="products-section">
+            <div class="products-header">
+                <h2 id="productsTitle">Todos los Productos</h2>
+                <select class="sort-select" id="sortSelect" onchange="app.sortProducts(this.value)">
+                    <option value="default">Ordenar por</option>
+                    <option value="price-asc">Precio: Menor a Mayor</option>
+                    <option value="price-desc">Precio: Mayor a Menor</option>
+                    <option value="name">Nombre A-Z</option>
+                </select>
+            </div>
+            <div class="products-grid" id="productsGrid">
+                <!-- Products injected by JS -->
+            </div>
+        </section>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal-overlay" id="cartModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-shopping-cart"></i> Tu Carrito</h2>
+                <button class="close-btn" onclick="app.toggleCart()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body" id="cartBody">
+                <!-- Cart items injected by JS -->
+            </div>
+            <div class="cart-footer" id="cartFooter">
+                <div class="cart-total">
+                    <span>Total:</span>
+                    <span id="cartTotal">$0.00</span>
+                </div>
+                <button class="checkout-btn" onclick="app.proceedToCheckout()">
+                    <i class="fas fa-credit-card"></i> Proceder al Pago
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-lock"></i> Pago Seguro</h2>
+                <button class="close-btn" onclick="app.closePayment()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="payment-methods">
+                    <div class="payment-method active" onclick="app.selectPayment(this, 'card')">
+                        <i class="fas fa-credit-card"></i>
+                        <span>Tarjeta</span>
+                    </div>
+                    <div class="payment-method" onclick="app.selectPayment(this, 'paypal')">
+                        <i class="fab fa-paypal"></i>
+                        <span>PayPal</span>
+                    </div>
+                    <div class="payment-method" onclick="app.selectPayment(this, 'transfer')">
+                        <i class="fas fa-university"></i>
+                        <span>Transferencia</span>
+                    </div>
+                </div>
+
+                <form class="payment-form" id="paymentForm" onsubmit="app.processPayment(event)">
+                    <div class="form-group">
+                        <label>Correo Electrónico</label>
+                        <input type="email" required placeholder="tu@email.com" id="payEmail">
+                    </div>
+                    
+                    <div class="form-group" id="cardFields">
+                        <label>Número de Tarjeta</label>
+                        <input type="text" placeholder="1234 5678 9012 3456" maxlength="19" id="cardNumber" oninput="app.formatCard(this)">
+                    </div>
+
+                    <div class="form-row" id="cardDetails">
+                        <div class="form-group">
+                            <label>Fecha Exp.</label>
+                            <input type="text" placeholder="MM/AA" maxlength="5" id="cardExpiry" oninput="app.formatExpiry(this)">
+                        </div>
+                        <div class="form-group">
+                            <label>CVV</label>
+                            <input type="text" placeholder="123" maxlength="3" id="cardCvv">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nombre Completo</label>
+                        <input type="text" required placeholder="Como aparece en la tarjeta" id="payName">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Dirección de Envío</label>
+                        <input type="text" required placeholder="Calle, número, ciudad" id="payAddress">
+                    </div>
+
+                    <button type="submit" class="checkout-btn" style="margin-top: 1rem;">
+                        <span id="payBtnText">Pagar </span>
+                        <span id="payAmount">$0.00</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal">
+            <div class="modal-body">
+                <div class="success-animation">
+                    <i class="fas fa-check-circle"></i>
+                    <h2>¡Pago Exitoso!</h2>
+                    <p>Tu orden ha sido procesada correctamente.</p>
+                    
+                    <div class="order-details" id="orderDetails">
+                        <!-- Order details injected by JS -->
+                    </div>
+                    
+                    <button class="checkout-btn" onclick="app.closeSuccess()">
+                        <i class="fas fa-shopping-bag"></i> Seguir Comprando
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>Alvarez-Store</h3>
+                <p>Tu tienda online de confianza con los mejores productos al mejor precio.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Enlaces</h3>
+                <p><a href="#">Sobre Nosotros</a></p>
+                <p><a href="#">Contacto</a></p>
+                <p><a href="#">Política de Privacidad</a></p>
+                <p><a href="#">Términos y Condiciones</a></p>
+            </div>
+            <div class="footer-section">
+                <h3>Contacto</h3>
+                <p><i class="fas fa-envelope"></i> info@alvarez-store.com</p>
+                <p><i class="fas fa-phone"></i> +51 935 194 353</p>
+                <p><i class="fas fa-map-marker-alt"></i> San Juan de Marcona, Perú</p>
+            </div>
+            <div class="footer-section">
+                <h3>Síguenos</h3>
+                <p>
+                    <a href="https://www.facebook.com/?locale=es_LA" target="_blank"><i class="fab fa-facebook"></i> Facebook</a><br>
+                    <a href="https://www.instagram.com/" target="_blank"><i class="fab fa-instagram"></i> Instagram</a><br>
+                    <a href="https://twitter.com/" target="_blank"><i class="fab fa-twitter"></i> Twitter</a>
+                </p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p> 2026 Alvarez-Store. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>
